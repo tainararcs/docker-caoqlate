@@ -1,0 +1,49 @@
+services:
+  db:
+    image: tainararcs/postgres-caoqlate:1.0         # + backup
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: caoqlate
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: America/Sao_Paulo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/data:/var/lib/postgresql/data
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  pgadmin:
+    image: tainararcs/pgadmin-ui:1.0
+    container_name: pgadmin-ui
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      TZ: America/Sao_Paulo
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  tomcat:
+    image: tainararcs/tomcat-caoqlate:1.0           # Tomcat 10 + JRE 21 (Jakarta EE 9+) + .war
+    container_name: tomcat-app
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: America/Sao_Paulo
+    depends_on:
+      - db
+    networks:
+      - app-net
+    restart: unless-stopped
+
+networks:
+  app-net:
+    name: caoqlate-net
+
